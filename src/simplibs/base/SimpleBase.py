@@ -1,5 +1,6 @@
 from simplibs.sentinels import UNSET
 # Inners
+from ._constants import FORBIDDEN_NAMES
 from .metadata import SimpleMeta
 from .SimpleBaseMetadata import SimpleBaseMetadata
 
@@ -18,6 +19,10 @@ class SimpleBase(metaclass=SimpleMeta):
 
     __core_class__ = True
     __instantiable__ = False
+
+    # Names a declarative class may not define, and the names closed for writing once it is finished
+    __blueprint_reserved_names__ = FORBIDDEN_NAMES | {"init_mixins"}
+    __declarative_names__ = frozenset()
 
 
 _DESIGN_NOTES = """

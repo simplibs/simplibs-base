@@ -47,10 +47,18 @@ Money.label = "dollar"          # raises BASE_META_ATTRIBUTE_ALREADY_SET_ERROR
 
 ---
 
+## A note on what a declarative class may not do
+
+* A class without `__slots__` of its own gets an empty one, so its instances have no `__dict__`. A class that
+  needs one (for `functools.cached_property`) declares `__slots__ = ("__dict__",)`.
+* The names in `__blueprint_reserved_names__` (such as `__init__` or `init_mixins`) would never take effect,
+  so a class that defines one is refused.
+* A class attribute cannot be deleted.
+
 ## 🧭 Table of Contents
 
 * [`SimpleMeta`](#simplemeta)
-* [Quick reference — all 8 members](#quick-reference--all-8-members)
+* [Quick reference — all 9 members](#quick-reference--all-9-members)
 * [Errors of this package](#errors-of-this-package)
 
 [⬅️ Back to main README](../../README.md#-metadata--the-metaclass)
@@ -234,12 +242,13 @@ be read, tested and replaced on its own. The metaclass is only the place where P
 
 ---
 
-## Quick reference — all 8 members
+## Quick reference — all 9 members
 
 | Member                  | Kind      | Role                                                         |
 |-------------------------|-----------|--------------------------------------------------------------|
 | `__new__`               | Method    | Creates the class and calculates its metadata.               |
 | `__setattr__`           | Method    | Makes class attributes write-once.                           |
+| `__delattr__`           | Method    | Refuses to delete a class attribute.                         |
 | `__call__`              | Method    | Creates an instance of the class.                            |
 | `__repr__`              | Method    | Shows the class by name or by its blueprint path.            |
 | `__str__`               | Method    | The class name.                                              |
@@ -257,5 +266,7 @@ be read, tested and replaced on its own. The metaclass is only the place where P
 |--------------------------------------|-------------------------|------------------|----------------------------|-----------------------------------------------|
 | `BASE_META_ATTRIBUTE_ALREADY_SET_ERROR` | `SimpleDefinitionError` | `AttributeError` | `SimpleMeta.__setattr__` | A class attribute that is already set is written again. |
 | `BASE_META_PROCESS_NOT_SET_ERROR` | `SimpleDefinitionError` | `TypeError` | `SimpleMeta.__new__` | A class uses `SimpleMeta` and has no `__metadata_process__`. |
+| `BASE_META_RESERVED_ATTRIBUTE_ERROR` | `SimpleDefinitionError` | `AttributeError` | `SimpleMeta.__new__` | A declarative class defines a name the library keeps for itself. |
+| `BASE_META_ATTRIBUTE_DELETE_ERROR` | `SimpleDefinitionError` | `AttributeError` | `SimpleMeta.__delattr__` | A class attribute is deleted. |
 
 [⬅️ Back to main README](../../README.md#-metadata--the-metaclass)

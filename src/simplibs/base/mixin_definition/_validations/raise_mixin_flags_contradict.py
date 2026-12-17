@@ -25,9 +25,7 @@ def raise_mixin_flags_contradict(
         label=f"{first} / {second}",
         expected="At most one flag of a pair that excludes the other may be True.",
         value=(first, second),
-        problem=(
-            f"Mixin '{cls.__name__}' sets '{first}' and '{second}' to True, and no instance can satisfy both.",
-        ),
+        problem=f"Mixin '{cls.__name__}' sets '{first}' and '{second}' to True, and no instance can satisfy both.",
         context=f"Mixin definition check: {cls.__name__}",
         how_to_fix=(
             f"Keep only one of '{first}' and '{second}'.",

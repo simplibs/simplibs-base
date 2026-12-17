@@ -7,7 +7,8 @@ class SimpleMixin:
     """Base class of every mixin.
 
     A mixin holds no state of its own. It declares the state it needs in `_state_slots`, may restrict
-    where it can be used with flags, and may contribute attributes and an initialization hook.
+    where it can be used with flags, and may contribute attributes, an initialization hook and a hook that
+    carries its state into a copy (`_mixin_carry_state`).
     """
 
     __slots__ = ()
@@ -76,6 +77,7 @@ subclass when it is written.
 | :--- | :--- |
 | `init_mixins(self)` | Initializes the own slots; the engine runs each hook once, parents first |
 | `contribute(blueprint, profile)` | A `staticmethod` that returns a dict of attributes for the instance class |
+| `_mixin_carry_state(self, source, *, full, memo)` | Optional; takes over the own slots from `source`, parents first. `full` is `True` for a copy and `False` for an instance derived with new values; `memo` is that of a deep copy, or `None`. Without the hook the new instance keeps the state that `init_mixins` gave it |
 
 The engine reads both hooks from the body of each mixin class (`mixin.__dict__`), so the defaults of
 `SimpleMixin` are never called; they show the signature to the author of a mixin.

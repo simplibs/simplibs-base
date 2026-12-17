@@ -17,6 +17,8 @@ from ._validations import (
     raise_mixin_contribute_invalid,
     raise_mixin_init_mixins_invalid,
     raise_mixin_flags_contradict,
+    raise_mixin_carry_state_invalid,
+    raise_mixin_carry_state_contains_super_call,
 )
 
 
@@ -94,7 +96,15 @@ def verify_mixin_definition(
     if "init_mixins" in cls.__dict__ and not isinstance(cls.__dict__["init_mixins"], FunctionType):
         raise_mixin_init_mixins_invalid(cls)
 
-    # 10. No pair of restriction flags excludes the other
+    # 10. `_mixin_carry_state` is a plain function that does not call `super()`
+    if "_mixin_carry_state" in cls.__dict__:
+        func = cls.__dict__["_mixin_carry_state"]
+        if not isinstance(func, FunctionType):
+            raise_mixin_carry_state_invalid(cls)
+        if "super" in func.__code__.co_names:
+            raise_mixin_carry_state_contains_super_call(cls)
+
+    # 11. No pair of restriction flags excludes the other
     for first, second in CONTRADICTING_FLAGS:
         if (
             (first in cls.__dict__ or second in cls.__dict__)

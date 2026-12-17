@@ -21,9 +21,7 @@ def raise_mixin_contribute_invalid(
         label="contribute",
         expected="contribute must be a staticmethod(blueprint, profile) -> dict.",
         value=cls.__dict__['contribute'],
-        problem=(
-            f"Mixin '{cls.__name__}' defines 'contribute' without @staticmethod.",
-        ),
+        problem=f"Mixin '{cls.__name__}' defines 'contribute' without @staticmethod.",
         context=f"Mixin definition check: {cls.__name__}",
         how_to_fix=(
             "Decorate it: @staticmethod def contribute(blueprint, profile): return {...}",

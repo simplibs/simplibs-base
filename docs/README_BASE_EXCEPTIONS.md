@@ -53,7 +53,7 @@ Whoever works on a library can show those frames with `SimpleExceptionSettings.S
 
 ## A note on `SimpleRuntimeError`
 
-`base` defines it and raises none: it is the kind for the libraries built on `base`, whose objects can
+`base` raises it only when an instance is pickled; it is mainly the kind for the libraries built on `base`, whose objects can
 fail while they run. It is here so that all four libraries share one root and one set of kinds.
 
 ---
@@ -220,7 +220,7 @@ class SimpleRuntimeError(SimpleBaseError):
     """Error of the running framework.
 
     An operation on a finished object fails while the program runs, as opposed to the definition of a
-    class or the creation of an instance. `base` raises none; the libraries built on it do.
+    class or the creation of an instance. `base` raises it only for `pickle`; the libraries built on it raise it more.
     """
 ```
 

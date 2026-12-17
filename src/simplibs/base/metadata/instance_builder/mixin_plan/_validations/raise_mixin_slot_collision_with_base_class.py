@@ -27,7 +27,7 @@ def raise_mixin_slot_collision_with_base_class(
         value=slot_name,
         problem=(
             f"Mixin '{mixin.__name__}' declares state slot '{slot_name}', "
-            f"which already exists in the instance base class of '{cls.__name__}'.",
+            f"which already exists in the instance base class of '{cls.__name__}'."
         ),
         context=f"create_instance(cls={cls.__name__}, mixin={mixin.__name__})",
         how_to_fix=(

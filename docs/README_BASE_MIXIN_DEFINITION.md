@@ -1,6 +1,6 @@
 # 🧰 `SimpleMixin` — Writing a Mixin
 
-**The base every mixin derives from, and the ten rules that are checked the moment a mixin class is
+**The base every mixin derives from, and the eleven rules that are checked the moment a mixin class is
 written.**
 
 A mixin is a small class that adds one capability to the instances of a declarative class. It keeps no
@@ -59,6 +59,15 @@ signature. The hook runs only if the instance base
 class of the layer calls `init_mixins()` from its `__init__` (see
 [A note on what a layer provides](README_BASE_SIMPLE_BASE.md#a-note-on-what-a-layer-provides)).
 
+## A note on copying the state (`_mixin_carry_state`)
+
+A copy (`copy.copy`, `copy.deepcopy`) and an instance derived with new values are built like any new
+instance, so `init_mixins` gives them a fresh state. A mixin whose state has to travel adds the optional hook
+`_mixin_carry_state(self, source, *, full, memo)`: `full` is `True` for a copy and `False` for a derived
+instance, `memo` is that of a deep copy or `None`. The engine runs the hooks **parents first**, so a hook
+must not call `super()`. State that is bound to one instance (a cache, a helper that holds the instance)
+should have no hook.
+
 ## A note on `contribute`
 
 `contribute(blueprint, profile)` is a **static method** that returns a dict of attributes to add to the
@@ -69,7 +78,7 @@ class chain already holds.
 
 ## A note on reserved names
 
-Six names belong to the engine, and a mixin may define them neither as an attribute nor as a state slot:
+Nine names belong to the engine, and a mixin may define them neither as an attribute nor as a state slot:
 
 | Name              | Why it is reserved                                                      |
 |-------------------|-------------------------------------------------------------------------|
@@ -79,6 +88,7 @@ Six names belong to the engine, and a mixin may define them neither as an attrib
 | `__is_constant__` | A marker the engine writes into every generated class.                  |
 | `__is_mutable__`  | A marker the engine writes into every generated class.                  |
 | `__mixins__`      | The mixins of the generated class, written by the engine.               |
+| `_clone`, `_copy_values`, `_carry_state` | The methods of copying; a mixin that replaced one would break every copy |
 
 The layer's instance base class may reserve more (through `__reserved_names__`); those are checked when an
 instance is created, not when the mixin is written.
@@ -199,7 +209,7 @@ their own namespace, and they are not mixin definitions.
 
 ### `verify_mixin_definition`
 
-The ten rules of a mixin definition, called from `SimpleMixin.__init_subclass__`.
+The eleven rules of a mixin definition, called from `SimpleMixin.__init_subclass__`.
 
 **Parameters:**
 * `cls` (*type*): The mixin class that was just created.
@@ -221,7 +231,9 @@ The ten rules of a mixin definition, called from `SimpleMixin.__init_subclass__`
 | 7 | `init_mixins` does not call `super()`.                                           | `BASE_MIXIN_DEFINITION_SUPER_IN_INIT_MIXINS_ERROR`       |
 | 8 | `contribute` is a `staticmethod`.                                                | `BASE_MIXIN_DEFINITION_CONTRIBUTE_INVALID_ERROR`         |
 | 9 | `init_mixins` is a plain function.                                               | `BASE_MIXIN_DEFINITION_INIT_MIXINS_INVALID_ERROR`        |
-| 10 | No pair of flags excludes the other (`_constant_only` / `_composite_only`, `_mutable_only` / `_immutable_only`). | `BASE_MIXIN_DEFINITION_FLAGS_CONTRADICT_ERROR` |
+| 10 | `_mixin_carry_state`, if defined, is a plain function…                          | `BASE_MIXIN_DEFINITION_CARRY_STATE_INVALID_ERROR`        |
+| 10 | …that does not call `super()`.                                                   | `BASE_MIXIN_DEFINITION_CARRY_STATE_SUPER_CALL_ERROR`     |
+| 11 | No pair of flags excludes the other (`_constant_only` / `_composite_only`, `_mutable_only` / `_immutable_only`). | `BASE_MIXIN_DEFINITION_FLAGS_CONTRADICT_ERROR` |
 
 **Example usage:**
 ```python
@@ -337,7 +349,7 @@ inherited from a parent counts, but only when the mixin writes one of the two fl
 | Item                      | Role                                                       | Raises                  |
 |---------------------------|------------------------------------------------------------|-------------------------|
 | `SimpleMixin`             | The base of mixins; the declaration points.                | `SimpleDefinitionError` |
-| `verify_mixin_definition` | The ten rules of a mixin definition.                       | `SimpleDefinitionError` |
+| `verify_mixin_definition` | The eleven rules of a mixin definition.                       | `SimpleDefinitionError` |
 
 [▲ Back to top](#-table-of-contents)
 
@@ -360,6 +372,8 @@ All eleven are `SimpleDefinitionError` and wrap `TypeError`; they are raised by 
 | `BASE_MIXIN_DEFINITION_CONTRIBUTE_INVALID_ERROR`     | `SimpleDefinitionError` | `TypeError` | `verify_mixin_definition` | `contribute` is not a `staticmethod`.                       |
 | `BASE_MIXIN_DEFINITION_INIT_MIXINS_INVALID_ERROR`    | `SimpleDefinitionError` | `TypeError` | `verify_mixin_definition` | `init_mixins` is not a plain function.                      |
 | `BASE_MIXIN_DEFINITION_FLAGS_CONTRADICT_ERROR`       | `SimpleDefinitionError` | `TypeError` | `verify_mixin_definition` | Two flags that exclude each other are both `True`.          |
+| `BASE_MIXIN_DEFINITION_CARRY_STATE_INVALID_ERROR` | `SimpleDefinitionError` | `TypeError` | `verify_mixin_definition` | `_mixin_carry_state` is not a plain function. |
+| `BASE_MIXIN_DEFINITION_CARRY_STATE_SUPER_CALL_ERROR` | `SimpleDefinitionError` | `TypeError` | `verify_mixin_definition` | `_mixin_carry_state` calls `super()`. |
 
 The errors found when a mixin is **used** are in the [mixin plan](metadata/README_BASE_MIXIN_PLAN.md#errors-of-this-package).
 

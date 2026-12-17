@@ -609,7 +609,7 @@ def check_reserved_names(
 
 </details>
 
-💡 The definition of a mixin is checked against the six names of `base`. A layer may reserve more names in
+💡 The definition of a mixin is checked against the nine names of `base`. A layer may reserve more names in
 its instance base class, and those are caught here, at the moment an instance is created.
 
 [▲ Back to top](#-table-of-contents)

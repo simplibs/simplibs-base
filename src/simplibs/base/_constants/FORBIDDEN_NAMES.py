@@ -8,6 +8,9 @@ FORBIDDEN_NAMES: Final[frozenset[str]] = frozenset({
     "__is_constant__",
     "__is_mutable__",
     "__mixins__",
+    "_clone",
+    "_copy_values",
+    "_carry_state",
 })
 """Names that a mixin may not define as an attribute or as a state slot."""
 
@@ -16,9 +19,9 @@ _DESIGN_NOTES = """
 # FORBIDDEN_NAMES — What a Mixin May Not Touch
 
 ## Purpose
-The names that belong to the engine: `__init__`, `__metadata__` and `meta`, and the three markers that
-`build_class_namespace` writes into every generated class: `__is_constant__`, `__is_mutable__` and
-`__mixins__`.
+The names that belong to the engine: `__init__`, `__metadata__` and `meta`, the methods of copying
+`_clone`, `_copy_values` and `_carry_state`, and the three markers that `build_class_namespace` writes
+into every generated class: `__is_constant__`, `__is_mutable__` and `__mixins__`.
 
 ## Why the Markers Are Here
 The markers are written into the namespace after the contributions, so a contributed attribute with one

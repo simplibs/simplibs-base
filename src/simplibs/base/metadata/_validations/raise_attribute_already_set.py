@@ -33,7 +33,7 @@ def raise_attribute_already_set(
         value=new_value,
         problem=(
             f"Attribute '{attr_name}' on class '{class_name}' is already initialized "
-            f"and locked with value: {current_value!r}.",
+            f"and locked with value: {current_value!r}."
         ),
         context=f"Attempted to overwrite attribute '{attr_name}' on definition class '{class_name}'.",
         how_to_fix=(

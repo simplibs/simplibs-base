@@ -21,9 +21,7 @@ def raise_metadata_process_not_set(
         label="__metadata_process__",
         expected="A class derived from SimpleBaseMetadata, set as __metadata_process__.",
         value=cls.__metadata_process__,
-        problem=(
-            f"Class '{cls.__name__}' uses SimpleMeta, but no metadata process is set for it.",
-        ),
+        problem=f"Class '{cls.__name__}' uses SimpleMeta, but no metadata process is set for it.",
         context=f"Class definition check: {cls.__name__}",
         how_to_fix=(
             "Derive the class from SimpleBase or from the core class of a layer built on it.",

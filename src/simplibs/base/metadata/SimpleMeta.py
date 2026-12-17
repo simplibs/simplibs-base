@@ -2,7 +2,12 @@ from typing import Any
 from simplibs.sentinels import UNSET
 # Inners
 from .instance_builder import create_instance
-from ._validations import raise_attribute_already_set, raise_metadata_process_not_set
+from ._validations import (
+    raise_attribute_already_set,
+    raise_attribute_delete,
+    raise_metadata_process_not_set,
+    raise_reserved_attribute,
+)
 
 
 class SimpleMeta(type):
@@ -15,6 +20,10 @@ class SimpleMeta(type):
     __metadata_process__ = UNSET
     __core_class__ = True
     __instantiable__ = False
+
+    # Defaults for a class that has no `SimpleBase` behind it
+    __blueprint_reserved_names__ = frozenset()
+    __declarative_names__ = frozenset()
 
     def __new__(
         mcls,
@@ -30,7 +39,10 @@ class SimpleMeta(type):
             namespace: The class body.
         """
 
-        # 1. Create the class
+        # 1. Create the class; without `__slots__` of its own it gets an empty one, so that its
+        #    instances have no `__dict__` and a mistyped attribute raises instead of being stored
+        namespace = dict(namespace)
+        namespace.setdefault("__slots__", ())
         cls = super().__new__(mcls, name, bases, namespace)
 
         # 2. A core class gets no metadata
@@ -41,14 +53,19 @@ class SimpleMeta(type):
         if cls.is_instantiable_class:
             return cls
 
-        # 4. A declarative class: the process of its layer calculates the metadata
+        # 4. A name the layer keeps for itself would be silently ignored, so it is refused
+        for attr_name in namespace:
+            if attr_name in cls.__blueprint_reserved_names__:
+                raise_reserved_attribute(cls, attr_name)
+
+        # 5. A declarative class: the process of its layer calculates the metadata
         metadata_process = cls.__metadata_process__
         if metadata_process is UNSET:
             raise_metadata_process_not_set(cls)
         calculated_metadata = metadata_process(owner_class=cls)
         cls.__metadata__ = calculated_metadata
 
-        # 5. The finished class
+        # 6. The finished class
         return cls
 
     def __setattr__(
@@ -58,12 +75,22 @@ class SimpleMeta(type):
     ) -> None:
         """Set a class attribute, but only once."""
 
-        # 1. An attribute in the own dict is already set
-        if attr_name in cls.__dict__:
+        # 1. An attribute in the own dict is already set, and a declarative name of a finished
+        #    class is closed even when it is only inherited
+        if attr_name in cls.__dict__ or (
+            "__metadata__" in cls.__dict__ and attr_name in cls.__declarative_names__
+        ):
             raise_attribute_already_set(cls, attr_name, new_value)
 
         # 2. First write
         super().__setattr__(attr_name, new_value)
+
+    def __delattr__(
+        cls,
+        attr_name: str,
+    ) -> None:
+        """Refuse to delete a class attribute, which would open it for a second write."""
+        raise_attribute_delete(cls, attr_name)
 
     def __repr__(cls) -> str:
         """Show a system base class by name, any other class by its blueprint path."""

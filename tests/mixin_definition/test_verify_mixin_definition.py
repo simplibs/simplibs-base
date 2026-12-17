@@ -108,3 +108,21 @@ def test_the_mixin_may_inherit_from_another_mixin() -> None:
     child = type("Child", (parent,), {"__slots__": ()})
 
     assert verify_mixin_definition(child, Root) is None
+
+
+@pytest.mark.parametrize(
+    "hook, error_name",
+    [
+        (staticmethod(lambda: None), "BASE_MIXIN_DEFINITION_CARRY_STATE_INVALID_ERROR"),
+        (
+            lambda self, source, *, full, memo: super(),
+            "BASE_MIXIN_DEFINITION_CARRY_STATE_SUPER_CALL_ERROR",
+        ),
+    ],
+    ids=["not_a_function", "super_call"],
+)
+def test_a_wrong_state_hook_is_refused(hook, error_name) -> None:
+    with pytest.raises(TypeError) as error:
+        type("Probe", (SimpleMixin,), {"__slots__": (), "_mixin_carry_state": hook})
+
+    assert error.value.error_name == error_name

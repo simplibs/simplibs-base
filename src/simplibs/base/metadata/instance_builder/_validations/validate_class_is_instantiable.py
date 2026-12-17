@@ -27,7 +27,7 @@ def validate_class_is_instantiable(
         value=cls,
         problem=(
             f"Class '{cls.__name__}' is a core framework class or an internal runtime class "
-            "and cannot be instantiated.",
+            "and cannot be instantiated."
         ),
         context=f"create_instance(cls={cls.__name__})",
         how_to_fix=(

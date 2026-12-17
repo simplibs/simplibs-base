@@ -53,7 +53,7 @@ base, so they are not found on `InstanceBase`.
 ## 🧭 Table of Contents
 
 * [`InstanceBase`](#instancebase)
-* [Quick reference — all 7 members](#quick-reference--all-7-members)
+* [Quick reference — all 12 members](#quick-reference--all-12-members)
 * [Errors of this package](#errors-of-this-package)
 
 [⬅️ Back to main README](../README.md#-instancebase--the-root-of-every-instance)
@@ -77,6 +77,15 @@ The root of every generated instance class.
 * `__repr__(self)`: `<Money blueprint='Money' value=EMPTY id=0x...>`: the class name, the blueprint path, the
   value if the instance has a `_value` (otherwise `EMPTY`) and the identity.
 * `__str__(self)`: The name of the declarative class.
+* `__copy__()`, `__deepcopy__(memo)`: A new instance with its own inner instances; the mixins carry their
+  state over with `_mixin_carry_state`.
+* `__reduce__()`: Raises `BASE_INSTANCE_NOT_PICKLABLE_ERROR`, because the generated class cannot be imported.
+
+A layer whose instances have a value implements `_copy_values`; without it a copy is the default copy of
+Python.
+
+A `__repr__`, `__str__`, `__copy__`, `__deepcopy__` or `__reduce__` written in the declarative class takes
+precedence, provided the layer puts the declarative class behind `InstanceBase` in the MRO.
 
 **Properties:**
 * `meta`: The metadata of the declarative class the instance comes from.
@@ -140,13 +149,88 @@ class InstanceBase:
         The instance classes that have mixins replace it with a combined hook (`build_init_chain`).
         """
 
+    def _copy_values(self: "InstanceBaseProtocol", source, memo: dict | None) -> None:
+        """Take over the values of `source`; an instance class with values replaces it."""
+
+    def _carry_state(
+        self: "InstanceBaseProtocol",
+        source,
+        *,
+        full: bool,
+        memo: dict | None,
+    ) -> None:
+        """Let every mixin take over its state from `source`; a parent's hook runs before its child's.
+
+        Args:
+            source: The instance the state comes from.
+            full: `True` for a copy, `False` for an instance derived with a new value.
+            memo: The memo of a deep copy, or `None`.
+        """
+        for klass in reversed(type(self).__mro__):
+            hook = klass.__dict__.get("_mixin_carry_state")
+            if hook is not None:
+                hook(self, source, full=full, memo=memo)
+
+    def _clone(self: "InstanceBaseProtocol", memo: dict | None):
+        """Build a copy of the whole instance, with inner instances of its own.
+
+        A layer whose instances have a value but which does not implement `_copy_values` gets the
+        default copy of Python, so that no value is ever replaced by a default.
+        """
+        if type(self)._copy_values is InstanceBase._copy_values and hasattr(self, "_value"):
+            return _copy_state(self, memo)
+        clone = object.__new__(type(self))
+        clone.__init__()
+        if memo is not None:
+            memo[id(self)] = clone
+        clone._copy_values(self, memo)
+        clone._carry_state(self, full=True, memo=memo)
+        return clone
+
+    def __copy__(self: "InstanceBaseProtocol"):
+        """A copy that shares no inner instance with the original.
+
+        A `__copy__` written in the declarative class takes precedence.
+        """
+        user_copy = _declared_method(self, "__copy__")
+        if user_copy is not None:
+            return user_copy(self)
+        return self._clone(None)
+
+    def __deepcopy__(self: "InstanceBaseProtocol", memo: dict):
+        """A deep copy of the values and of the state of the mixins.
+
+        A `__deepcopy__` written in the declarative class takes precedence.
+        """
+        user_deepcopy = _declared_method(self, "__deepcopy__")
+        if user_deepcopy is not None:
+            return user_deepcopy(self, memo)
+        return self._clone(memo)
+
+    def __reduce__(self: "InstanceBaseProtocol"):
+        """Refuse to pickle: the instance class is generated and cannot be imported.
+
+        A `__reduce__` written in the declarative class takes precedence.
+        """
+        user_reduce = _declared_method(self, "__reduce__")
+        if user_reduce is not None:
+            return user_reduce(self)
+        raise_instance_not_picklable(self)
+
     @property
     def meta(self: "InstanceBaseProtocol") -> "SimpleMetadataLike":
         """The metadata of the declarative class this instance comes from."""
         return self.__class__.__metadata__
 
     def __repr__(self: "InstanceBaseProtocol") -> str:
-        """Show the class name, the blueprint, the value (if any) and the identity."""
+        """Show the class name, the blueprint, the value (if any) and the identity.
+
+        A `__repr__` written in the declarative class takes precedence.
+        """
+
+        user_repr = _declared_method(self, "__repr__")
+        if user_repr is not None:
+            return user_repr(self)
 
         # 1. The parts of the text
         class_name = self.meta.class_name
@@ -158,7 +242,10 @@ class InstanceBase:
         return f"<{class_name} {blueprint} {state} {hex_id}>"
 
     def __str__(self: "InstanceBaseProtocol") -> str:
-        """The name of the declarative class."""
+        """The name of the declarative class, or what its own `__str__` returns."""
+        user_str = _declared_method(self, "__str__")
+        if user_str is not None:
+            return user_str(self)
         return self.meta.class_name
 ```
 
@@ -175,7 +262,7 @@ a declarative class shares one metadata.
 
 ---
 
-## Quick reference — all 7 members
+## Quick reference — all 12 members
 
 | Member               | Kind            | Role                                                       |
 |----------------------|-----------------|------------------------------------------------------------|
@@ -185,6 +272,9 @@ a declarative class shares one metadata.
 | `init_mixins`        | Method          | The initialization of the mixins; empty by default.        |
 | `__repr__`           | Method          | Class name, blueprint, value and identity.                 |
 | `__str__`            | Method          | The name of the declarative class.                         |
+| `__copy__`, `__deepcopy__` | Method    | A copy with its own inner instances and mixin state.       |
+| `__reduce__`         | Method          | Refuses plain `pickle`.                                    |
+| `_clone`, `_copy_values`, `_carry_state` | Method | The steps of a copy; a layer implements `_copy_values` when it has values. |
 | `meta`               | Property        | The metadata of the declarative class.                     |
 
 [▲ Back to top](#-table-of-contents)
@@ -193,7 +283,8 @@ a declarative class shares one metadata.
 
 ## Errors of this package
 
-It raises no errors of its own; the errors of an instance's creation are raised by
+It raises one error of its own, `BASE_INSTANCE_NOT_PICKLABLE_ERROR` (`SimpleRuntimeError`, also a
+`TypeError`), when an instance is pickled; the errors of an instance's creation are raised by
 [`create_instance`](metadata/README_BASE_INSTANCE_BUILDER.md#errors-of-this-package) before the instance
 exists.
 

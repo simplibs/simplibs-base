@@ -20,9 +20,7 @@ def validate_class_name_is_identifier(
         error_name="BASE_NAMES_CLASS_NAME_NOT_IDENTIFIER_ERROR",
         label="class name",
         value=class_name,
-        problem=(
-            f"The name '{class_name}' is not a valid Python identifier.",
-        ),
+        problem=f"The name '{class_name}' is not a valid Python identifier.",
         expected="A name using only letters, digits, and underscores.",
         how_to_fix=(
             "Remove spaces, hyphens, dots, or other special characters.",

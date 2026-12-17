@@ -28,9 +28,7 @@ def validate_mixin_is_simple_base_subclass(
         label="mixin",
         expected="Subclass of SimpleMixin",
         value=mixin,
-        problem=(
-            f"Class '{mixin.__name__}' does not inherit from SimpleMixin and cannot be used as a mixin for '{cls.__name__}'.",
-        ),
+        problem=f"Class '{mixin.__name__}' does not inherit from SimpleMixin and cannot be used as a mixin for '{cls.__name__}'.",
         context=f"create_instance(cls={cls.__name__}, mixin={mixin.__name__})",
         how_to_fix=(
             "Ensure the mixin inherits from SimpleMixin.",

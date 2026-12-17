@@ -1,4 +1,5 @@
 # Inners
+from .raise_instance_not_picklable import raise_instance_not_picklable
 from .raise_metadata_is_immutable import raise_metadata_is_immutable
 from .raise_metadata_hook_not_implemented import raise_metadata_hook_not_implemented
 

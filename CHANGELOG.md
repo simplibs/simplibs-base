@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.0] - 2026-12-17
+
+The first stable release.
+
+### ✨ Added
+
+* Copying: `copy.copy` and `copy.deepcopy` give an instance with its own inner instances; the optional mixin hook `_mixin_carry_state(self, source, *, full, memo)` carries the state of a mixin over, parents first
+* A `__repr__`, `__str__`, `__copy__`, `__deepcopy__` or `__reduce__` written in a declarative class takes precedence over the library's
+* Error names: `BASE_META_RESERVED_ATTRIBUTE_ERROR`, `BASE_META_ATTRIBUTE_DELETE_ERROR`, `BASE_INSTANCE_NOT_PICKLABLE_ERROR`, `BASE_MIXIN_DEFINITION_CARRY_STATE_INVALID_ERROR`, `BASE_MIXIN_DEFINITION_CARRY_STATE_SUPER_CALL_ERROR`
+
+### 🔄 Changed
+
+* ⚠️ **Breaking:** a class made by `SimpleMeta` without `__slots__` gets an empty one, so instances have no `__dict__`; declare `__slots__ = ("__dict__",)` where one is needed, for example for `functools.cached_property`
+* ⚠️ **Breaking:** a declarative class that defines a reserved name (such as `__init__`, `meta` or `init_mixins`) is refused
+* ⚠️ **Breaking:** a class attribute of a declarative class cannot be deleted
+* ⚠️ **Breaking:** plain `pickle` of an instance raises `BASE_INSTANCE_NOT_PICKLABLE_ERROR`
+* ⚠️ **Breaking:** the names `_clone`, `_copy_values` and `_carry_state` are reserved, so a mixin may not define them
+* With a layer that implements `_copy_values`, a copy no longer takes over the state of a mixin by itself; a mixin without `_mixin_carry_state` gets the state that `init_mixins` gives
+* Error cards with a one-line problem pass it as a string
+* A layer copies the values of its instances in `_copy_values`; for a layer that does not implement it (the 0.1.0 releases of `constant` and `object`), a copy keeps behaving as the default copy of Python
+* `Development Status` is `5 - Production/Stable`
+
+---
+
 ## [0.1.0] - 2026-12-12
 
 ### ✨ Added

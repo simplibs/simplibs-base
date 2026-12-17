@@ -21,9 +21,7 @@ def raise_mixin_slots_contain_invalid_type(
         label="_state_slots",
         expected="_state_slots must be a tuple of unique valid identifier strings.",
         value=cls.__dict__['_state_slots'],
-        problem=(
-            f"Mixin '{cls.__name__}' defines '_state_slots' with an invalid structure.",
-        ),
+        problem=f"Mixin '{cls.__name__}' defines '_state_slots' with an invalid structure.",
         context=f"Mixin definition check: {cls.__name__}",
         how_to_fix=(
             "Use a tuple of unique strings, e.g. _state_slots = ('_history', '_cursor').",

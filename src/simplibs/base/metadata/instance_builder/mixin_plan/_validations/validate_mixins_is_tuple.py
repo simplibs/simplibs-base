@@ -27,9 +27,7 @@ def validate_mixins_is_tuple(
         label="mixins",
         expected="Tuple of classes derived from SimpleMixin",
         value=mixins,
-        problem=(
-            f"Parameter 'mixins' must be a tuple. Received: {mixins!r} ({type(mixins).__name__}).",
-        ),
+        problem=f"Parameter 'mixins' must be a tuple. Received: {mixins!r} ({type(mixins).__name__}).",
         context=f"create_instance(cls={cls.__name__})",
         how_to_fix=(
             "Pass a tuple, even for a single mixin:",

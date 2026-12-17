@@ -30,9 +30,7 @@ def validate_mixins_are_unique(
         label="mixins",
         expected="Every mixin listed at most once",
         value=mixins,
-        problem=(
-            f"Duplicated mixins for '{cls.__name__}': {', '.join(duplicates)}.",
-        ),
+        problem=f"Duplicated mixins for '{cls.__name__}': {', '.join(duplicates)}.",
         context=f"create_instance(cls={cls.__name__})",
         how_to_fix=(
             "List each mixin only once.",

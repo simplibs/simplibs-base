@@ -273,11 +273,11 @@ from a class's **own** `__dict__`, so it is never inherited.
 ## 📇 `InstanceBase` — The root of every instance
 
 The class every generated instance class stands on: the link to the metadata, the reserved names, an empty
-hook for the mixins and a readable `repr`. It has no `__init__` and no value; the layer adds both.
+hook for the mixins, copying and a readable `repr`. It has no `__init__` and no value; the layer adds both.
 
 | Class          | Description / Parameters                                                                          |
 |----------------|---------------------------------------------------------------------------------------------------|
-| `InstanceBase` | The root of instance classes (`meta`, `init_mixins()`, `__reserved_names__`, `__repr__`, `__str__`). |
+| `InstanceBase` | The root of instance classes (`meta`, `init_mixins()`, `__reserved_names__`, `__repr__`, `__str__`, `copy` and `deepcopy`; plain `pickle` is refused). |
 
 ➡️ [README_BASE_INSTANCE_BASE](https://github.com/simplibs/simplibs-base/blob/main/docs/README_BASE_INSTANCE_BASE.md)
 
@@ -286,13 +286,13 @@ hook for the mixins and a readable `repr`. It has no `__init__` and no value; th
 ## 🧰 `SimpleMixin` — Writing a mixin
 
 A mixin keeps no state of its own: it declares an empty `__slots__`, the slots it needs in `_state_slots`,
-five flags that say where it fits and the types it accepts. The class is checked against ten rules the
+five flags that say where it fits and the types it accepts. The class is checked against eleven rules the
 moment it is written.
 
 | Name                      | Description / Parameters                                                                                      |
 |---------------------------|---------------------------------------------------------------------------------------------------------------|
-| `SimpleMixin`             | The base of mixins: `_state_slots`, the flags `_constant_only`, `_composite_only`, `_mutable_only`, `_immutable_only`, `_requires_unique_names`, `_allowed_types`, and the hooks `init_mixins(self)` and `contribute(blueprint, profile)`. |
-| `verify_mixin_definition` | Checks the ten rules of a mixin definition (`cls`, `root`).                                                   |
+| `SimpleMixin`             | The base of mixins: `_state_slots`, the flags `_constant_only`, `_composite_only`, `_mutable_only`, `_immutable_only`, `_requires_unique_names`, `_allowed_types`, and the hooks `init_mixins(self)`, `contribute(blueprint, profile)` and `_mixin_carry_state(self, source, *, full, memo)`. |
+| `verify_mixin_definition` | Checks the eleven rules of a mixin definition (`cls`, `root`).                                                   |
 
 ➡️ [README_BASE_MIXIN_DEFINITION](https://github.com/simplibs/simplibs-base/blob/main/docs/README_BASE_MIXIN_DEFINITION.md)
 
@@ -399,7 +399,8 @@ The library defines four classes of its own, and every error of `base` is a stru
 with `BASE_`. The four classes say **when** an error arose: `SimpleBaseError` is the common root of the
 base family, `SimpleDefinitionError` is raised when a class is written, `SimpleInitializationError`
 when an instance is created, and `SimpleRuntimeError` is defined for the libraries built on `base` (`base`
-raises none of it). The 36 errors below are 17 `SimpleDefinitionError` and 19 `SimpleInitializationError`.
+raises it only when an instance is pickled). The 41 errors below are 21 `SimpleDefinitionError`, 19
+`SimpleInitializationError` and 1 `SimpleRuntimeError`.
 
 | Error name | Class | Wraps | Raised when |
 |---|---|---|---|
@@ -416,11 +417,16 @@ raises none of it). The 36 errors below are 17 `SimpleDefinitionError` and 19 `S
 | `BASE_MIXIN_DEFINITION_CONTRIBUTE_INVALID_ERROR` | `SimpleDefinitionError` | `TypeError` | `contribute` is not a `staticmethod`. |
 | `BASE_MIXIN_DEFINITION_INIT_MIXINS_INVALID_ERROR` | `SimpleDefinitionError` | `TypeError` | `init_mixins` is not a plain function. |
 | `BASE_MIXIN_DEFINITION_FLAGS_CONTRADICT_ERROR` | `SimpleDefinitionError` | `TypeError` | Two flags that exclude each other are both `True`. |
+| `BASE_MIXIN_DEFINITION_CARRY_STATE_INVALID_ERROR` | `SimpleDefinitionError` | `TypeError` | `_mixin_carry_state` is not a plain function. |
+| `BASE_MIXIN_DEFINITION_CARRY_STATE_SUPER_CALL_ERROR` | `SimpleDefinitionError` | `TypeError` | `_mixin_carry_state` calls `super()`. |
 | `BASE_NAMES_CLASS_NAME_NOT_IDENTIFIER_ERROR` | `SimpleDefinitionError` | `ValueError` | The name is not a valid Python identifier. |
 | `BASE_NAMES_CLASS_NAME_NOT_ASCII_ERROR` | `SimpleDefinitionError` | `ValueError` | The name has a non-ASCII character. |
 | `BASE_NAMES_CLASS_NAME_HAS_UNDERSCORE_ERROR` | `SimpleDefinitionError` | `ValueError` | The name contains an underscore. |
 | `BASE_META_ATTRIBUTE_ALREADY_SET_ERROR` | `SimpleDefinitionError` | `AttributeError` | A class attribute that is already set is written again. |
 | `BASE_META_PROCESS_NOT_SET_ERROR` | `SimpleDefinitionError` | `TypeError` | A class uses `SimpleMeta` and has no `__metadata_process__`. |
+| `BASE_META_RESERVED_ATTRIBUTE_ERROR` | `SimpleDefinitionError` | `AttributeError` | A declarative class defines a name the library keeps for itself. |
+| `BASE_META_ATTRIBUTE_DELETE_ERROR` | `SimpleDefinitionError` | `AttributeError` | A class attribute is deleted. |
+| `BASE_INSTANCE_NOT_PICKLABLE_ERROR` | `SimpleRuntimeError` | `TypeError` | An instance is pickled and nothing makes it picklable. |
 | `BASE_INSTANCE_CLASS_NOT_INSTANTIABLE_ERROR` | `SimpleInitializationError` | `TypeError` | The class that was called is a core class or a runtime class. |
 | `BASE_INSTANCE_PARAM_NOT_BOOL_ERROR` | `SimpleInitializationError` | `TypeError` | `as_atom` or `mutable` is not a `bool`. |
 | `BASE_MIXINS_NOT_TUPLE_ERROR` | `SimpleInitializationError` | `TypeError` | `mixins` is not a tuple. |

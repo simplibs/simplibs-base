@@ -25,7 +25,7 @@ def raise_mixin_requires_unique_names(
         value=mixin,
         problem=(
             f"Mixin '{mixin.__name__}' declares _requires_unique_names=True, but the tree "
-            f"of '{cls.__name__}' contains the same node name more than once.",
+            f"of '{cls.__name__}' contains the same node name more than once."
         ),
         context=f"create_instance(cls={cls.__name__}, mixin={mixin.__name__})",
         how_to_fix=(

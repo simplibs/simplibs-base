@@ -20,9 +20,7 @@ def validate_class_name_has_no_underscores(
         error_name="BASE_NAMES_CLASS_NAME_HAS_UNDERSCORE_ERROR",
         label="class name",
         value=class_name,
-        problem=(
-            "The name contains an underscore (_).",
-        ),
+        problem="The name contains an underscore (_).",
         expected="Only alphanumeric characters (A–Z, a–z, 0–9).",
         how_to_fix=(
             "Remove all underscores from the class name.",

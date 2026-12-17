@@ -25,7 +25,7 @@ def raise_mixin_not_allowed_for_composite(
         value=mixin,
         problem=(
             f"Mixin '{mixin.__name__}' is marked as _constant_only=True and "
-            f"cannot be applied to composite class '{cls.__name__}'.",
+            f"cannot be applied to composite class '{cls.__name__}'."
         ),
         context=f"create_instance(cls={cls.__name__}, mixin={mixin.__name__})",
         how_to_fix=(

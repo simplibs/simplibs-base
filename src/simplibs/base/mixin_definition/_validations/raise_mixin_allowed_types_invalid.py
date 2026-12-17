@@ -21,9 +21,7 @@ def raise_mixin_allowed_types_invalid(
         label="_allowed_types",
         expected="UNSET, a type, a non-empty tuple of types, or a union of types.",
         value=cls.__dict__['_allowed_types'],
-        problem=(
-            f"Mixin '{cls.__name__}' defines '_allowed_types' with an unsupported value.",
-        ),
+        problem=f"Mixin '{cls.__name__}' defines '_allowed_types' with an unsupported value.",
         context=f"Mixin definition check: {cls.__name__}",
         how_to_fix=(
             "Use UNSET, int, (int, float) or int | float.",

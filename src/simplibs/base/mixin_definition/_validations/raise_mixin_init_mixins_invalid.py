@@ -21,9 +21,7 @@ def raise_mixin_init_mixins_invalid(
         label="init_mixins",
         expected="init_mixins must be a plain function init_mixins(self) -> None.",
         value=cls.__dict__['init_mixins'],
-        problem=(
-            f"Mixin '{cls.__name__}' defines 'init_mixins' as something other than a plain function.",
-        ),
+        problem=f"Mixin '{cls.__name__}' defines 'init_mixins' as something other than a plain function.",
         context=f"Mixin definition check: {cls.__name__}",
         how_to_fix=(
             "Define it with def: def init_mixins(self): ...",

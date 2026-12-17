@@ -1,7 +1,7 @@
 from simplibs.base._constants import FORBIDDEN_NAMES
 
 
-def test_the_forbidden_names_are_exactly_the_six_agreed_ones() -> None:
+def test_the_forbidden_names_are_exactly_the_agreed_ones() -> None:
     assert FORBIDDEN_NAMES == frozenset({
         "__init__",
         "__metadata__",
@@ -9,6 +9,9 @@ def test_the_forbidden_names_are_exactly_the_six_agreed_ones() -> None:
         "__is_constant__",
         "__is_mutable__",
         "__mixins__",
+        "_clone",
+        "_copy_values",
+        "_carry_state",
     })
 
 

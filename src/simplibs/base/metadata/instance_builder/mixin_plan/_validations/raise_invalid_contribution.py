@@ -25,9 +25,7 @@ def raise_invalid_contribution(
         label="contribute() result",
         expected="contribute(blueprint, profile) returning a dict of attributes",
         value=data,
-        problem=(
-            f"Mixin '{mixin.__name__}' contribute() returned {type(data).__name__} instead of dict.",
-        ),
+        problem=f"Mixin '{mixin.__name__}' contribute() returned {type(data).__name__} instead of dict.",
         context=f"create_instance(cls={cls.__name__}, mixin={mixin.__name__})",
         how_to_fix=(
             "Return a dict mapping attribute names to values (properties, methods, constants).",

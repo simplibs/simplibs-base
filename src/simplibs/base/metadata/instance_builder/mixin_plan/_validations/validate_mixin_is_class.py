@@ -27,9 +27,7 @@ def validate_mixin_is_class(
         label="mixin",
         expected="Class derived from SimpleMixin",
         value=mixin,
-        problem=(
-            f"Object '{mixin!r}' is not a class and cannot be used as a mixin for '{cls.__name__}'.",
-        ),
+        problem=f"Object '{mixin!r}' is not a class and cannot be used as a mixin for '{cls.__name__}'.",
         context=f"create_instance(cls={cls.__name__}, mixin={mixin!r})",
         how_to_fix=(
             "Pass a class, not an instance or other object.",

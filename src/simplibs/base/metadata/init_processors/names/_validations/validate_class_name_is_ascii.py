@@ -20,9 +20,7 @@ def validate_class_name_is_ascii(
         error_name="BASE_NAMES_CLASS_NAME_NOT_ASCII_ERROR",
         label="class name",
         value=class_name,
-        problem=(
-            "The name contains non-ASCII characters.",
-        ),
+        problem="The name contains non-ASCII characters.",
         expected="Only basic ASCII characters (A–Z, a–z, 0–9).",
         how_to_fix=(
             "Remove accents, hooks, and diacritics.",

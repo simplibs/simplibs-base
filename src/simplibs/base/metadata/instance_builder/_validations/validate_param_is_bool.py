@@ -23,9 +23,7 @@ def validate_param_is_bool(
         label=param_name,
         expected="Boolean value (True or False)",
         value=value,
-        problem=(
-            f"Parameter '{param_name}' is not bool. Received: {value!r} ({type(value).__name__}).",
-        ),
+        problem=f"Parameter '{param_name}' is not bool. Received: {value!r} ({type(value).__name__}).",
         context=f"create_instance(..., {param_name}=...)",
         how_to_fix=(
             "Set the parameter to True or False.",
